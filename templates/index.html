@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IFRI MentorLink - Trouver un Mentor</title>
+    <link rel="icon" href="{{ url_for('static', filename='ic.jpg') }}" type="image/x-icon" />
+    <link
+      href="{{ url_for('static', filename='style.css') }}"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="d-flex flex-column min-vh-100">
+    <!-- HEADER RESPONSIVE -->
+    <header class="text-center shadow-sm">
+      <div
+        class="container d-flex flex-column align-items-center justify-content-center"
+      >
+        <!-- Logo affiché UNIQUEMENT sur mobile -->
+        <img
+          src="{{ url_for('static', filename='logo.jpg') }}"
+          alt="Logo IFRI MentorLink"
+          class="logo d-block d-md-none"
+        />
+        <h1 class="fw-bold">IFRI_MENTORLINK</h1>
+        <p class="mb-0 opacity-90 col-md-8 mx-auto">
+          Trouvez instantanément un étudiant mentor disponible pour vous
+          accompagner. Notre algorithme analyse vos besoins et calcule le
+          meilleur profil compatible à &plusmn; 1 heure près.
+        </p>
+      </div>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="container flex-grow-1">
+      <div class="row justify-content-center">
+        <div class="col-xl-11">
+          <!-- SECTION FORMULAIRE AVEC DESIGN TRANSPARENT -->
+          <section class="card card-custom p-4 mb-4 shadow-sm">
+            <h2 class="h5 text-dark mb-3 border-bottom pb-2 fw-bold">
+              Critères de recherche
+            </h2>
+
+            <form id="searchForm" method="POST">
+              <div class="row row-cols-1 row-cols-md-3 g-3 align-items-end">
+                <div class="col">
+                  <label class="form-label fw-semibold text-dark"
+                    >Matière ou Compétence :</label
+                  >
+                  <input
+                    type="text"
+                    name="matiere"
+                    class="form-control"
+                    placeholder="Ex: Python, Algorithmique"
+                    required
+                  />
+                </div>
+
+                <div class="col">
+                  <label class="form-label fw-semibold text-dark"
+                    >Heure souhaitée :</label
+                  >
+                  <input
+                    type="time"
+                    name="heure"
+                    class="form-control"
+                    required
+                  />
+                </div>
+
+                <div class="col">
+                  <label class="form-label fw-semibold text-dark"
+                    >Filière (Optionnel) :</label
+                  >
+                  <select name="filiere" class="form-select">
+                    <option value="">Toutes les filières</option>
+                    <option value="GL">Génie Logiciel (GL)</option>
+                    <option value="IA">Intelligence Artificielle (IA)</option>
+                    <option value="SEIoT">Systèmes Embarqués & IoT</option>
+                    <option value="SI">Sécurité Informatique (SI)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="text-end mt-4">
+                <button
+                  type="submit"
+                  class="btn btn-primary px-5 fw-bold w-100 w-md-auto shadow-sm"
+                >
+                  Déclencher le Matching
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- SECTION RÉSULTATS -->
+          <section class="mb-5">
+            <h2 class="h5 text-dark mb-3">Mentors compatibles trouvés</h2>
+
+            <div id="results" class="row">
+              <div class="col-12">
+                <div class="alert alert-info border-0 shadow-sm">
+                  Entrez vos critères de recherche et cliquez sur "Déclencher le
+                  Matching" pour lancer la recherche adaptative.
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- FOOTER SIMPLE -->
+    <footer class="py-3 mt-auto text-center">
+      <div class="container">
+        <p class="mb-0">&copy; 2026 IFRI MentorLink. Tous droits réservés.</p>
+      </div>
+    </footer>
+
+    <!-- LOGIQUE JAVASCRIPT AJAX (FETCH) -->
+    <script>
+      document
+        .getElementById("searchForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const resultsDiv = document.getElementById("results");
+          resultsDiv.innerHTML = `
+                <div class="text-center py-4 col-12">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted">Analyse des compétences et calcul de la tolérance horaire...</p>
+                </div>`;
+
+          const formData = new FormData(e.target);
+
+          try {
+            const response = await fetch("/rechercher", {
+              method: "POST",
+              body: formData,
+            });
+
+            const mentors = await response.json();
+            resultsDiv.innerHTML = "";
+
+            if (mentors.length === 0) {
+              resultsDiv.innerHTML = `
+                        <div class="col-12">
+                            <div class="alert alert-warning border-0 shadow-sm">
+                                <strong>Aucun mentor trouvé !</strong> Aucun profil ne correspond à cette matière ou ne rentre dans les plages horaires acceptées à &plusmn; 1$h.
+                            </div>
+                        </div>`;
+              return;
+            }
+
+            mentors.forEach((mentor) => {
+              resultsDiv.innerHTML += `
+        <div class="col-md-4 mb-4">
+            <div class="card card-mentor h-100 p-3">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <!-- En-tête de la carte -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-dark mb-0">${mentor.nom}</h5>
+                            <span class="badge score-badge text-white">${mentor.score} Match</span>
+                        </div>
+                        
+                        <!-- Détails du profil -->
+                        <p class="card-text mb-2">
+                            <span class="text-muted small d-block">📚 Compétences :</span>
+                            <span class="fw-semibold text-primary">${mentor.matieres}</span>
+                        </p>
+                        
+                        <p class="card-text mb-3">
+                            <span class="text-muted small d-block">🕒 Disponibilité trouvée :</span>
+                            <span class="text-dark fw-medium">${mentor.dispo}</span>
+                        </p>
+                    </div>
+                    
+                    <!-- Format en bas de carte -->
+                    <div class="pt-2 border-top">
+                        <span class="text-muted small me-1">💻 Format :</span>
+                        <span class="badge bg-light text-dark border px-2 py-1">${mentor.format}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+            });
+          } catch (error) {
+            resultsDiv.innerHTML =
+              '<div class="col-12"><div class="alert alert-danger">Erreur critique de communication avec le serveur Flask.</div></div>';
+          }
+        });
+    </script>
+  </body>
+</html>

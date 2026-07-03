@@ -1,0 +1,82 @@
+/* Styles de base */
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+header {
+    background: linear-gradient(135deg, #0d6efd 65%, #fff 50%, #003bb3 70%);
+    color: white;
+    padding: 30px 15px;
+    border-bottom-left-radius: 15px;
+    border-bottom-right-radius: 15px;
+    margin-bottom: 30px;
+}
+
+.logo {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid white;
+    margin-bottom: 15px;
+}
+
+/* Section Formulaire avec l'image d'arrière-plan */
+.card-custom {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    
+    /* Intégration de l'image de fond */
+    background-image: url('background.jpg');
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+}
+
+/* Superposition transparente (Overlay) pour garder le texte lisible */
+.card-custom::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background:linear-gradient(rgba(255, 255, 255, 0.85) 25%, transparent 75%) ; /* Fond blanc transparent */
+    backdrop-filter: blur(4px); /* Effet flouté moderne */
+    z-index: -1;
+}
+/* --- AMÉLIORATION DES CARTES DE RÉSULTATS --- */
+.card-mentor {
+    background: #ffffff;
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Effet de survol discret sur les cartes */
+.card-mentor:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(13, 110, 253, 0.12);
+}
+
+/* Style personnalisé pour les badges de score */
+.score-badge {
+    background: linear-gradient(135deg, #0d6efd, #003bb3);
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+
+/* --- DESIGN DU FOOTER AVEC COULEUR --- */
+footer {
+    background: linear-gradient(135deg, #212529, #111417); /* Un beau dégradé sombre pro */
+    color: rgba(255, 255, 255, 0.7) !important; /* Texte blanc adouci */
+    font-size: 0.9rem;
+    border-top: 3px solid #0d6efd; /* Petite ligne de rappel bleue IFRI en haut */
+}
